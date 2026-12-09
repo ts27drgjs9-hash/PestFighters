@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://pestfighter.com.au/</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/wasp-control.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/bee-control.html</loc>
+    <video:video><video:thumbnail_loc>https://pestfighter.com.au/media/bee-wall-cavity-video-poster.jpg</video:thumbnail_loc><video:title>Bee wall cavity removal video</video:title><video:description>Video of a bee colony job in a wall cavity, by Pestfighters Melbourne.</video:description><video:content_loc>https://pestfighter.com.au/media/bee-wall-cavity-video.mp4</video:content_loc></video:video>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/wasp-bee-hornet-guide.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/possum-removal.html</loc>
+    <video:video><video:thumbnail_loc>https://pestfighter.com.au/media/possum-one-way-door-video-poster.jpg</video:thumbnail_loc><video:title>One-way possum door video</video:title><video:description>Close-up of a one-way possum door at a roof ledge, by Pestfighters Melbourne.</video:description><video:content_loc>https://pestfighter.com.au/media/possum-one-way-door-video.mp4</video:content_loc></video:video>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/bird-proofing.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/bed-bugs-cockroaches-fleas.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/protection-spray.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/termite-control.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/rodent-control.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/privacy.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/terms.html</loc>
+  </url>
+  <url>
+    <loc>https://pestfighter.com.au/identify.html</loc>
+  </url>
+</urlset>
