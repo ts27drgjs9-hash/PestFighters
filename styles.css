@@ -148,6 +148,13 @@ body.home {
 .hero .eyebrow { color: var(--gold-ink); }
 .hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+/* Hero: quote and call buttons sit side by side */
+.hero .hero-actions { flex-wrap: nowrap; align-items: center; }
+.hero .hero-actions .btn { white-space: nowrap; }
+@media (max-width: 600px) {
+  .hero .hero-actions { gap: 8px; }
+  .hero .hero-actions .btn { padding: 12px 12px; font-size: 0.9rem; }
+}
 .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; padding: 0; list-style: none; }
 .pills li { margin: 0; border: 1px solid rgba(23, 21, 12, 0.35); border-radius: 999px; padding: 6px 14px; font-size: 0.88rem; color: var(--forest); }
 .hero-card {
@@ -428,15 +435,22 @@ th { color: #fff; }
 .header-search input::placeholder { color: var(--gold-ink); opacity: 0.85; }
 .header-search input:focus { box-shadow: inset 0 2px 4px rgba(23, 21, 12, 0.12), 0 4px 0 var(--forest), 0 8px 14px rgba(23, 21, 12, 0.18), 0 0 0 3px var(--gold); }
 
-/* Header phone: solid red 3D digits */
+/* Header phone: framed, clean red digits */
 .header-phone {
   font-family: var(--sans);
   font-size: 1.22rem;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-  color: #e11d16;
-  text-shadow: 0 1px 0 #b3140e, 0 2px 0 #a0120d, 0 3px 0 #8c100b, 0 4px 0 #780e09, 0 5px 6px rgba(23, 21, 12, 0.35);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: #d7261e;
+  text-decoration: none;
   white-space: nowrap;
+  padding: 6px 16px;
+  border: 2px solid #d7261e;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(23, 21, 12, 0.15);
   margin: 0 4px 4px;
 }
 @media (max-width: 1120px) {
@@ -452,9 +466,10 @@ th { color: #fff; }
   header.site .btn-gold.small-hide { display: none; }
 }
 
-/* Call button: 3D red sphere, a little larger, moved up and in from the corner */
+/* Call button: plain red circle, no animation */
 .call-fab {
-  right: 30px;
+  left: 30px;
+  right: auto;
   bottom: 34px;
   width: 88px;
   height: 88px;
@@ -465,30 +480,16 @@ th { color: #fff; }
   gap: 2px;
   font-size: 0.78rem;
   letter-spacing: 0.02em;
-  background: radial-gradient(circle at 34% 28%, #ff7a70 0%, #e8291f 42%, #b0150e 80%, #8a0e09 100%);
-  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.28), inset 0 6px 8px rgba(255, 255, 255, 0.35), 0 6px 0 #6e0b07, 0 16px 26px rgba(0, 0, 0, 0.32);
-  animation: call-sphere-pulse 2.8s ease-in-out infinite;
+  background: #d7261e;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  animation: none;
 }
-.call-fab:hover { background: radial-gradient(circle at 34% 28%, #ff8e85 0%, #ee3428 42%, #b8180f 80%, #8a0e09 100%); }
-.call-fab svg { width: 26px; height: 26px; }
-.call-fab span { display: block; }
-@keyframes call-sphere-pulse {
-  0%, 100% { box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.28), inset 0 6px 8px rgba(255, 255, 255, 0.35), 0 6px 0 #6e0b07, 0 16px 26px rgba(0, 0, 0, 0.32), 0 0 0 0 rgba(215, 38, 30, 0.55); transform: scale(1); }
-  50% { box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.28), inset 0 6px 8px rgba(255, 255, 255, 0.35), 0 6px 0 #6e0b07, 0 16px 26px rgba(0, 0, 0, 0.32), 0 0 0 14px rgba(215, 38, 30, 0); transform: scale(1.04); }
-}
+.call-fab:hover, .call-fab:focus-visible { background: #b51d17; }
+.call-fab svg { width: 26px; height: 26px; fill: #ffffff; animation: none; }
+.call-fab span { display: block; color: #ffffff; text-shadow: none; animation: none; }
 @media (max-width: 600px) {
-  .call-fab { width: 80px; height: 80px; right: 18px; bottom: 26px; }
-}
-
-/* Call button: phone icon and label blink green and white */
-.call-fab svg, .call-fab span { animation: call-blink-text 1.2s steps(1, end) infinite; }
-.call-fab span { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
-@keyframes call-blink-text {
-  0%, 49% { color: #22c55e; fill: #22c55e; }
-  50%, 100% { color: #ffffff; fill: #ffffff; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .call-fab svg, .call-fab span { animation: none; }
+  .call-fab { width: 80px; height: 80px; left: 18px; right: auto; bottom: 26px; }
 }
 
 /* Quote form sits above the same-day card in the hero */
@@ -511,9 +512,62 @@ th { color: #fff; }
 /* Clearer header on phones: larger logo and phone number, crisper 3D digits, lighter hero photos */
 @media (max-width: 1120px) {
   .brand img { height: 70px; }
-  .header-phone { font-size: 1.15rem; text-shadow: 0 1px 0 #b3140e, 0 2px 0 #a0120d, 0 3px 0 #8c100b; }
+  .header-phone { font-size: 1.15rem; }
 }
 @media (max-width: 380px) {
   .brand img { height: 64px; }
   .header-phone { font-size: 1rem; }
+}
+
+/* Possum page photos */
+.page-main-photo { margin: 28px 0 0; }
+.page-main-photo img { display: block; width: 100%; max-width: 640px; height: auto; max-height: 520px; object-fit: cover; object-position: center 40%; border-radius: 14px; box-shadow: 0 14px 30px rgba(23, 21, 12, 0.18); }
+.photo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 30px 0; }
+.photo-pair figure { margin: 0; }
+.photo-pair img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.photo-pair figcaption { font-size: 0.95rem; margin-top: 10px; }
+@media (max-width: 600px) { .photo-pair { grid-template-columns: 1fr; } }
+
+/* Homepage header: search bar sits where the phone number was, smaller */
+header.site .header-search { flex: none; margin: 0 6px 4px; }
+header.site .header-search input { width: 150px; font-size: 0.85rem; padding: 6px 14px; }
+@media (max-width: 1120px) {
+  header.site .header-search { flex: 1; min-width: 0; margin: 0 6px 4px; }
+  header.site .header-search input { width: 100%; font-size: 0.85rem; padding: 6px 14px; }
+}
+@media (max-width: 600px) {
+  header.site .nav-cta { display: none; }
+}
+/* Phones: Menu button slimmer, same height as the search bar */
+@media (max-width: 600px) {
+  header.site .menu-toggle { flex: 1 1 0; min-width: 0; margin: 0 6px 4px; padding: 9px 0; justify-content: center; text-align: center; font-size: 0.85rem; line-height: 1.2; box-shadow: inset 0 1px 0 #ffffff, 0 3px 0 var(--forest), 0 6px 10px rgba(23, 21, 12, 0.2); }
+}
+
+/* Menu button: flat filled pill with a three-line menu icon, like common site menus */
+.menu-toggle {
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0;
+  margin: 0 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--forest);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='4' y1='7' x2='20' y2='7'/%3E%3Cline x1='4' y1='12' x2='20' y2='12'/%3E%3Cline x1='4' y1='17' x2='20' y2='17'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px center;
+  background-size: 18px 18px;
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 0.2s;
+}
+.menu-toggle:hover, .menu-toggle:focus-visible { background-color: var(--forest-2); color: #ffffff; }
+.menu-toggle:active { transform: none; box-shadow: none; }
+@media (min-width: 601px) {
+  .menu-toggle { padding: 0 18px 0 40px; }
 }

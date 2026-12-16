@@ -7,7 +7,7 @@
   'use strict';
 
   var EMAIL = 'info@pestfighters.com.au';
-  var PHONE = '0401 042 325';
+  var PHONE = '0489 202 200';
 
   document.querySelectorAll('form[data-quote]').forEach(function (form) {
     form.addEventListener('submit', function (event) {
