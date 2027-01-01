@@ -1,53 +1,69 @@
 /* Pestfighters Melbourne - small shared script.
-   Enquiry forms send to the endpoint in data-endpoint if one is set (for example a Formspree URL).
-   If no endpoint is set, the form opens the visitor's email app with the enquiry filled in,
-   addressed to info@pestfighters.com.au. The page never says a message was sent
-   unless the endpoint accepted it. */
+   Quote forms send through FormSubmit (formsubmit.co), which emails each enquiry to TO.
+   Email addresses are stored encoded (reversed, then base64) so scrapers can't read them;
+   em() decodes them in the browser. The quote_form_submit event (used for the Google Ads
+   conversion) is pushed only after FormSubmit confirms it received the enquiry. */
+function em(s) { return atob(s).split('').reverse().join(''); }
 (function () {
   'use strict';
 
-  var EMAIL = 'info@pestfighters.com.au';
+  var EMAIL = em('dWEubW9jLnNyZXRoZ2lmdHNlcEBvZm5p');
   var PHONE = '0489 202 200';
+  var TO = em('bW9jLm9vaGF5QG5haGt6b29tZWs=');
+  var SUBJECT = 'New quote request from Pestfighters';
+
+  document.querySelectorAll('[data-em]').forEach(function (a) { a.setAttribute('href', 'mailto:' + em(a.getAttribute('data-em'))); });
+  document.querySelectorAll('[data-emt]').forEach(function (s) { s.textContent = em(s.getAttribute('data-emt')); });
 
   document.querySelectorAll('form[data-quote]').forEach(function (form) {
+    var sending = false;
     form.addEventListener('submit', function (event) {
       event.preventDefault();
+      if (sending) { return; }
       var status = form.querySelector('.form-status');
-      var endpoint = form.getAttribute('data-endpoint') || '';
+      var button = form.querySelector('button[type="submit"]');
+      if (!form.checkValidity()) { form.reportValidity(); return; }
 
-      if (endpoint && endpoint.indexOf('REPLACE') === -1) {
-        status.textContent = 'Sending your enquiry...';
-        fetch(endpoint, {
-          method: 'POST',
-          body: new FormData(form),
-          headers: { 'Accept': 'application/json' }
-        }).then(function (response) {
-          if (!response.ok) { throw new Error('send failed'); }
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({ event: 'quote_form_submit' });
-          form.reset();
-          status.textContent = 'Thanks. We will reply with your written quote, usually within business hours.';
-        }).catch(function () {
-          status.textContent = 'We could not send your enquiry. Please call ' + PHONE + ' or email ' + EMAIL + '.';
-        });
-        return;
-      }
-
-      // No form service connected: open the visitor's email app with the details filled in.
       var data = new FormData(form);
-      var lines = [];
+      if (data.get('_honey')) { return; } // hidden spam trap was filled in
+      var fields = {};
       data.forEach(function (value, key) {
-        if (key && value) { lines.push(key + ': ' + value); }
+        if (key === '_honey' || !value) { return; }
+        fields[key] = value;
       });
-      var subject = encodeURIComponent('Quote request from website');
-      var body = encodeURIComponent(lines.join('\n'));
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: 'quote_form_submit' });
-      status.textContent = 'Your email app should open with your enquiry. If it does not, email ' + EMAIL + ' or call ' + PHONE + '.';
-      window.location.href = 'mailto:' + EMAIL + '?subject=' + subject + '&body=' + body;
+      fields._subject = SUBJECT;
+      fields._template = 'table';
+      fields._captcha = 'false';
+      fields.page = window.location.pathname;
+      if (fields.email) { fields._replyto = fields.email; }
+
+      sending = true;
+      if (button) { button.disabled = true; }
+      status.textContent = 'Sending your enquiry...';
+      fetch('https://formsubmit.co/ajax/' + TO, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(fields)
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (json) {
+          if (!response.ok || String(json.success) !== 'true') { throw new Error('send failed'); }
+        });
+      }).then(function () {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'quote_form_submit', page_path: window.location.pathname });
+        form.reset();
+        status.textContent = 'Thanks, your enquiry has been sent. We will reply with your written quote, usually within business hours.';
+      }).catch(function () {
+        status.textContent = 'We could not send your enquiry. Please call ' + PHONE + ' or email ' + EMAIL + '.';
+      }).then(function () {
+        sending = false;
+        if (button) { button.disabled = false; }
+      });
     });
   });
 })();
+
+
 
 
 document.addEventListener('DOMContentLoaded', function () {
