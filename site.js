@@ -49,15 +49,17 @@ function quoteForms(forms, opts) {
         body: JSON.stringify(fields)
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok || j.success !== true) { throw new Error('send failed'); }
+          if (!r.ok || j.success !== true) { throw new Error(j.message || ('error ' + r.status)); }
         });
       }).then(function () {
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({ event: 'quote_form_submit', page_path: location.pathname });
         form.reset();
         if (st) { st.textContent = 'Thanks, your enquiry has been sent. We will reply with your written quote, usually within business hours.'; }
-      }).catch(function () {
-        if (st) { st.textContent = 'We could not send your enquiry just now. Please call ' + opts.phone + '.'; }
+      }).catch(function (err) {
+        // The form service's reason is shown in brackets so a failed test can be diagnosed.
+        var why = err && err.message ? ' (' + String(err.message).slice(0, 120) + ')' : '';
+        if (st) { st.textContent = 'We could not send your enquiry just now. Please call ' + opts.phone + '.' + why; }
       }).then(function () {
         sending = false;
         if (b) { b.disabled = false; }
