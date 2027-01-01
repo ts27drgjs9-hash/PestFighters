@@ -1,57 +1,69 @@
 /* Pestfighters Melbourne - small shared script.
-   Quote forms post to FormSubmit (formsubmit.co), which emails each enquiry to TO.
+   Quote forms: see quoteForms() at the top of this file.
    Email addresses are stored encoded (reversed, then base64) so scrapers can't read them;
    em() decodes them in the browser. The quote_form_submit event (used for the Google Ads
-   conversion) is pushed only after FormSubmit confirms it received the enquiry. */
-/* Quote forms post to FormSubmit's standard endpoint (formsubmit.co/<address>), which
-   emails the enquiry and returns the visitor to this page with ?sent=1. The Google Ads
-   conversion (quote_form_submit) is pushed only on that return, and only when this browser
-   sent the form just before, so a plain visit to ?sent=1 counts nothing. */
+   conversion) is pushed only after Web3Forms confirms it received the enquiry. */
+/* Paste your Web3Forms access key between the quotes below (the same key works on every site). */
+var FORM_KEY = 'PASTE_WEB3FORMS_ACCESS_KEY';
+/* Quote forms send through Web3Forms (api.web3forms.com) in the background, so the
+   visitor never leaves the page. Enquiries go to the inbox that owns FORM_KEY.
+   Until a key is pasted, or if a send fails, the visitor stays on the page: with no key
+   the form opens their email app with the enquiry filled in, as before; a failed send shows
+   the phone number. The Google Ads conversion (quote_form_submit) is pushed only after
+   Web3Forms confirms it received the enquiry. */
 function quoteForms(forms, opts) {
-  var KEY = 'quoteSent';
   function statusOf(form) { return form.querySelector('.form-status, .fstatus, #formStatus'); }
   forms.forEach(function (form) {
+    var sending = false;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (sending) { return; }
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var hp = form.querySelector('[name="_honey"]');
       if (hp && hp.value) { return; }
-      function hidden(n, v) {
-        var i = form.querySelector('input[type="hidden"][name="' + n + '"]');
-        if (!i) { i = document.createElement('input'); i.type = 'hidden'; i.name = n; form.appendChild(i); }
-        i.value = v;
-      }
-      hidden('_subject', opts.subject);
-      hidden('_template', 'table');
-      hidden('_captcha', 'false');
-      var spot = form.id || (form.closest('[id]') || {}).id;
-      hidden('_next', location.origin + location.pathname + '?sent=1' + (spot ? '#' + spot : ''));
-      hidden('page', location.pathname);
-      var mail = form.querySelector('[name="email"]');
-      if (mail && mail.value) { hidden('_replyto', mail.value); }
+      var fields = {};
+      var lines = [];
+      new FormData(form).forEach(function (value, key) {
+        if (!value || key.charAt(0) === '_') { return; }
+        fields[key] = value;
+        lines.push(key + ': ' + value);
+      });
       var st = statusOf(form);
-      if (st) { st.textContent = 'Sending your enquiry...'; }
       var b = form.querySelector('button[type="submit"]');
+      if (!opts.key || opts.key.indexOf('PASTE_') === 0) {
+        // No form service key yet: open the email app with the enquiry, as the site did before.
+        if (st) { st.textContent = 'Your email app should open with your enquiry ready. Press send there to finish, or call ' + opts.phone + '.'; }
+        window.location.href = 'mailto:' + opts.fallback + '?subject=' + encodeURIComponent(opts.subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+        return;
+      }
+      fields.access_key = opts.key;
+      fields.subject = opts.subject;
+      fields.from_name = opts.site + ' website';
+      fields.page = location.pathname;
+      sending = true;
       if (b) { b.disabled = true; }
-      try { sessionStorage.setItem(KEY, '1'); } catch (x) {}
-      form.setAttribute('method', 'POST');
-      form.setAttribute('action', 'https://formsubmit.co/' + opts.to);
-      HTMLFormElement.prototype.submit.call(form);
+      if (st) { st.textContent = 'Sending your enquiry...'; }
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(fields)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok || j.success !== true) { throw new Error('send failed'); }
+        });
+      }).then(function () {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'quote_form_submit', page_path: location.pathname });
+        form.reset();
+        if (st) { st.textContent = 'Thanks, your enquiry has been sent. We will reply with your written quote, usually within business hours.'; }
+      }).catch(function () {
+        if (st) { st.textContent = 'We could not send your enquiry just now. Please call ' + opts.phone + '.'; }
+      }).then(function () {
+        sending = false;
+        if (b) { b.disabled = false; }
+      });
     });
   });
-  if (/[?&]sent=1(&|$)/.test(location.search)) {
-    var ok = false;
-    try { ok = sessionStorage.getItem(KEY) === '1'; sessionStorage.removeItem(KEY); } catch (x) {}
-    if (ok) {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: 'quote_form_submit', page_path: location.pathname });
-      forms.forEach(function (form) {
-        var st = statusOf(form);
-        if (st) { st.textContent = 'Thanks, your enquiry has been sent. We will reply with your written quote, usually within business hours.'; }
-      });
-    }
-    try { history.replaceState(null, '', location.pathname + location.hash); } catch (x) {}
-  }
 }
 function em(s) { return atob(s).split('').reverse().join(''); }
 (function () {
@@ -59,13 +71,12 @@ function em(s) { return atob(s).split('').reverse().join(''); }
 
   var EMAIL = em('dWEubW9jLnNyZXRoZ2lmdHNlcEBvZm5p');
   var PHONE = '0489 202 200';
-  var TO = em('bW9jLm9vaGF5QG5haGt6b29tZWs=');
   var SUBJECT = 'New quote request from Pestfighters';
 
   document.querySelectorAll('[data-em]').forEach(function (a) { a.setAttribute('href', 'mailto:' + em(a.getAttribute('data-em'))); });
   document.querySelectorAll('[data-emt]').forEach(function (s) { s.textContent = em(s.getAttribute('data-emt')); });
 
-  quoteForms(document.querySelectorAll('form[data-quote]'), { to: TO, subject: SUBJECT });
+  quoteForms(document.querySelectorAll('form[data-quote]'), { key: FORM_KEY, subject: SUBJECT, site: 'Pestfighters', phone: PHONE, fallback: EMAIL });
 })();
 
 
