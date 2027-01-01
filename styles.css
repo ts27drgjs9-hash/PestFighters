@@ -503,7 +503,7 @@ th { color: #fff; }
 
 /* Hero: identification photos move in one continuous strip, right to left */
 .hero-slides { position: absolute; top: 0; left: 0; right: 0; height: 430px; overflow: hidden; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); }
-.hero-track { position: absolute; top: 0; left: 0; height: 100%; display: flex; width: max-content; animation: hero-strip 160s linear infinite; will-change: transform; }
+.hero-track { position: absolute; top: 0; left: 0; height: 100%; display: flex; width: max-content; animation: hero-strip 32s linear infinite; will-change: transform; }
 .hero-photo { flex: none; width: 420px; height: 430px; background-size: cover; background-repeat: no-repeat; background-position: center 40%; }
 .hero-slides::after { content: ""; position: absolute; inset: 0; background: rgba(251, 227, 234, 0.6); }
 @keyframes hero-strip { from { transform: translateX(0); } to { transform: translateX(-50%); } }
